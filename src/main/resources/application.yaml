@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sport-link
+  config:
+    # 本地开发可将真实密钥写入 application-local.yaml（已被 .gitignore 忽略）
+    import: optional:classpath:application-local.yaml
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher # 适配 Knife4j 接口文档
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/sportspot?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: your-mysql-username
+    password: your-mysql-password
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password: your-redis-password
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 10
+        min-idle: 1
+        max-wait: 100ms
+
+mybatis-plus:
+  type-aliases-package: com.grandbear.entity
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 高德地图 Web 服务配置
+amap:
+  key: your-amap-key
+
+# AI 大模型配置（支持任意 OpenAI 兼容接口）
+ai:
+  base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+  model: qwen-turbo
+  api-key: your-ai-api-key

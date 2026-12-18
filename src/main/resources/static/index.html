@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sportspot</title>
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card: #ffffff;
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-soft: #ecfdf5;
+            --text: #111827;
+            --text-sub: #6b7280;
+            --border: #e5e7eb;
+            --orange: #f97316;
+            --shadow: 0 2px 12px rgba(17, 24, 39, 0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 74px;
+        }
+
+        /* Top Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+        }
+        .topbar-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+        }
+        .loc-btn {
+            justify-self: start;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .loc-btn:hover { background: #e5e7eb; }
+        .top-title {
+            justify-self: center;
+            font-size: 16.5px;
+            font-weight: 700;
+            color: var(--text);
+            text-align: center;
+        }
+        .top-right {
+            justify-self: end;
+            font-size: 13px;
+            color: var(--primary-dark);
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--primary-soft);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .top-right.user-icon-btn {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 17px;
+        }
+
+        /* Main */
+        .main { max-width: 780px; margin: 0 auto; padding: 14px 14px 20px; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #f5d0a9;
+            border-radius: 999px;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            color: var(--text);
+            background: transparent;
+        }
+        .search-clear {
+            border: none;
+            background: #e5e7eb;
+            color: #4b5563;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 13px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .search-clear.show { display: inline-flex; }
+
+        /* Horizontal Scroll Category Bar */
+        .cat-scroll-wrap {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 10px 8px 6px;
+            margin-bottom: 14px;
+        }
+        .cat-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scroll-behavior: smooth;
+        }
+        .cat-scroll::-webkit-scrollbar { height: 6px; }
+        .cat-scroll::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 999px; }
+        .cat-scroll::-webkit-scrollbar-thumb { background: #94d3bd; border-radius: 999px; }
+        .cat-pill {
+            flex: 0 0 auto;
+            padding: 10px 20px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #eef2f6;
+            color: #1f2937;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: all 0.16s;
+        }
+        .cat-pill:hover { border-color: #cbd5e1; }
+        .cat-pill.active {
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+            font-weight: 600;
+        }
+
+        /* Section Head */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 6px 2px 12px;
+        }
+        .section-head h2 { font-size: 16px; font-weight: 700; }
+
+        /* Venue Cards with Photo */
+        .list { display: flex; flex-direction: column; gap: 12px; }
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .card:active { transform: scale(0.99); }
+        .venue-row {
+            display: flex;
+            gap: 13px;
+            align-items: stretch;
+        }
+        .venue-thumb {
+            width: 96px;
+            height: 96px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f1f5f9;
+        }
+        .venue-thumb-fallback {
+            width: 96px;
+            height: 96px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+        }
+        .venue-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .venue-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .venue-name {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .dist-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            background: var(--primary-soft);
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .venue-meta {
+            margin-top: 5px;
+            font-size: 12.5px;
+            color: var(--text-sub);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .venue-addr {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .venue-bottom {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .price { color: var(--orange); font-size: 15.5px; font-weight: 700; }
+        .price small { font-size: 12px; color: var(--text-sub); font-weight: 400; }
+        .score-pill { font-size: 12px; color: #b45309; background: #fef3c7; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+
+        /* Buttons & Inputs */
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+        .btn-light { background: #f3f4f6; color: var(--text); }
+        .btn-danger { background: #fee2e2; color: #b91c1c; }
+        .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+        .input, select {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            width: 100%;
+        }
+        .input:focus, select:focus { border-color: var(--primary); }
+
+        .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge-green { background: #dcfce7; color: #166534; }
+        .badge-amber { background: #fef3c7; color: #b45309; }
+        .badge-gray { background: #f3f4f6; color: #4b5563; }
+
+        /* Mall Vouchers */
+        .voucher-card {
+            background: linear-gradient(90deg, #fff7ed 0%, #ffffff 100%);
+            border: 1px solid #fed7aa;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .voucher-venue { font-size: 12px; color: #9a3412; font-weight: 600; margin-bottom: 3px; }
+        .voucher-title { font-size: 15px; font-weight: 700; color: var(--text); }
+        .voucher-sub { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+
+        /* Profile */
+        .profile-hero {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+        .avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+        .sign-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 15px 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            background: #fff;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 50;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
+        }
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            border: none;
+            background: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: var(--text-sub);
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .nav-item .ico { font-size: 20px; line-height: 1.1; }
+        .nav-item.active { color: var(--primary-dark); font-weight: 700; }
+
+        /* Modals */
+        .modal-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.5);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+        }
+        @media (min-width: 600px) { .modal-mask { align-items: center; padding: 16px; } }
+        .modal-mask.open { display: flex; }
+        .modal {
+            background: #fff;
+            width: 100%;
+            max-width: 520px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 18px 18px 0 0;
+            padding: 20px;
+        }
+        @media (min-width: 600px) { .modal { border-radius: 18px; } }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .close-btn { background: none; border: none; font-size: 22px; color: var(--text-sub); cursor: pointer; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+
+        .city-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .city-btn {
+            padding: 10px 8px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f9fafb;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .city-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+
+        .load-tip { text-align: center; padding: 16px; font-size: 13px; color: var(--text-sub); }
+        .empty { text-align: center; padding: 40px 16px; color: var(--text-sub); background: #fff; border-radius: 14px; }
+
+        .toast-wrap {
+            position: fixed;
+            top: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 90%;
+            max-width: 360px;
+            pointer-events: none;
+        }
+        .toast {
+            background: rgba(17, 24, 39, 0.92);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+        }
+
+        /* Fullscreen Venue Detail View */
+        .detail-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 80;
+            overflow-y: auto;
+            display: none;
+        }
+        .detail-overlay.open { display: block; }
+        .detail-container { max-width: 780px; margin: 0 auto; padding-bottom: 40px; }
+        .detail-hero {
+            position: relative;
+            height: 220px;
+            background: linear-gradient(135deg, #10b981, #065f46);
+            overflow: hidden;
+        }
+        .detail-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .detail-back {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(17, 24, 39, 0.55);
+            color: #fff;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .detail-card {
+            background: #fff;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .detail-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .detail-tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            margin-top: 8px;
+        }
+        .detail-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-sub);
+            cursor: pointer;
+            border-bottom: 2.5px solid transparent;
+        }
+        .detail-tab.active { color: var(--text); border-bottom-color: #f97316; }
+        .detail-body { padding: 14px; }
+        .mall-type-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+        .mall-type-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            cursor: pointer;
+        }
+        .mall-type-pill.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+        .pkg-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .pkg-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #fff;
+        }
+        .pkg-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #fef3c7;
+            color: #b45309;
+            margin-bottom: 4px;
+        }
+        .pkg-tag.blue { background: #dbeafe; color: #1d4ed8; }
+        .pkg-tag.purple { background: #ede9fe; color: #6d28d9; }
+        .review-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            margin-bottom: 10px;
+        }
+
+        /* Floating AI Bubble & Drawer */
+        .ai-fab {
+            position: fixed;
+            bottom: 78px;
+            right: 18px;
+            z-index: 60;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.38);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            transition: transform 0.16s, box-shadow 0.16s;
+        }
+        .ai-fab:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45); }
+        .ai-drawer-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.45);
+            z-index: 120;
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        @media (min-width: 600px) { .ai-drawer-mask { align-items: center; padding: 16px; } }
+        .ai-drawer-mask.open { display: flex; }
+        .ai-drawer {
+            background: #f8fafc;
+            width: 100%;
+            max-width: 520px;
+            height: 78vh;
+            border-radius: 18px 18px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+        }
+        @media (min-width: 600px) { .ai-drawer { border-radius: 18px; } }
+        .ai-head {
+            background: #fff;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ai-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .ai-msg { display: flex; flex-direction: column; max-width: 86%; }
+        .ai-msg.user { align-self: flex-end; align-items: flex-end; }
+        .ai-msg.bot { align-self: flex-start; align-items: flex-start; }
+        .ai-bubble {
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .ai-msg.user .ai-bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+        .ai-msg.bot .ai-bubble { background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+        .ai-venue-mini {
+            margin-top: 6px;
+            background: #fff;
+            border: 1px solid #d1fae5;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .ai-venue-mini:hover { background: var(--primary-soft); }
+        .ai-quick {
+            padding: 8px 12px;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            background: #fff;
+            border-top: 1px solid #f1f5f9;
+        }
+        .ai-chip {
+            flex: 0 0 auto;
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            font-size: 12px;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .ai-input-bar {
+            background: #fff;
+            padding: 10px 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <button class="loc-btn" onclick="openCityModal()">
+            <span>📍</span>
+            <span id="currentCityLabel">北京市</span>
+            <span style="font-size:11px; color:#6b7280;">▾</span>
+        </button>
+        <div class="top-title" id="topPageTitle">Sportspot</div>
+        <button class="top-right" id="topUserBtn" onclick="openLoginModal()">登录</button>
+    </div>
+</header>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<main class="main">
+    <!-- 页面 1：首页 -->
+    <section id="page-home" class="page active">
+        <div class="search-bar">
+            <span style="color:#6b7280;font-size:15px;">🔍</span>
+            <input id="venueSearchInput" type="text" placeholder="搜球馆、场馆、运动项目"
+                   oninput="onSearchInput(this.value)" onkeydown="if(event.key==='Enter') triggerSearch()">
+            <button id="venueSearchClear" class="search-clear" onclick="clearVenueSearch()">&times;</button>
+        </div>
+        <div class="cat-scroll-wrap">
+            <div class="cat-scroll" id="catScroll"></div>
+        </div>
+        <div class="section-head">
+            <h2 id="venueListTitle">附近场馆</h2>
+        </div>
+        <div class="list" id="venueList"></div>
+        <div class="load-tip" id="venueScrollTip"></div>
+        <div id="scrollSentinel" style="height: 8px;"></div>
+    </section>
+
+    <!-- 页面 2：组局 -->
+    <section id="page-meetup" class="page">
+        <div style="display:flex; gap:8px; margin-bottom:12px; align-items:center;">
+            <select id="meetupFilterCat" onchange="loadMeetups()" style="flex:1;">
+                <option value="">全部运动</option>
+            </select>
+            <select id="meetupFilterStatus" onchange="loadMeetups()" style="width:110px;">
+                <option value="">全部状态</option>
+                <option value="1">招募中</option>
+                <option value="2">已满员</option>
+            </select>
+            <button class="btn btn-primary" onclick="openMeetupModal()">➕ 发起组局</button>
+        </div>
+        <div class="list" id="meetupList"></div>
+    </section>
+
+    <!-- 页面 3：商城 -->
+    <section id="page-mall" class="page">
+        <div class="cat-scroll-wrap">
+            <div class="cat-scroll" id="mallCatScroll"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <div class="mall-type-bar" id="mallTypeBar" style="margin-bottom:0;">
+                <button class="mall-type-pill active" onclick="selectMallType(null, this)">全部</button>
+                <button class="mall-type-pill" onclick="selectMallType(0, this)">畅销套餐</button>
+                <button class="mall-type-pill" onclick="selectMallType(1, this)">特价秒杀</button>
+            </div>
+            <button class="btn btn-light btn-sm" onclick="loadMallVouchers()">🔄 刷新优惠</button>
+        </div>
+        <div class="list" id="mallVoucherList"></div>
+    </section>
+
+    <!-- 页面 4：我的 -->
+    <section id="page-mine" class="page">
+        <div class="profile-hero">
+            <div style="display:flex; align-items:center; gap:14px;">
+                <div class="avatar">🏃</div>
+                <div>
+                    <div id="mineName" style="font-size:17px; font-weight:700;">未登录运动达人</div>
+                    <div id="minePhone" style="font-size:13px; opacity:0.88; margin-top:2px;">点击右侧按钮登录体验完整功能</div>
+                </div>
+            </div>
+            <button id="mineAuthBtn" class="btn btn-light btn-sm" onclick="openLoginModal()">去登录</button>
+        </div>
+
+        <div class="sign-card">
+            <div>
+                <div style="font-size:15px; font-weight:700;">📅 每日运动打卡</div>
+                <div id="mineSignDesc" style="font-size:12.5px; color:var(--text-sub); margin-top:2px;">坚持运动，记录每一次汗水</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="handleSign()">立即打卡</button>
+        </div>
+
+        <div class="section-head">
+            <h2>🎫 我的场馆订单</h2>
+            <button class="btn btn-light btn-sm" onclick="loadMyOrders()">🔄 刷新</button>
+        </div>
+        <div class="list" id="myOrderList"></div>
+    </section>
+</main>
+
+<!-- 底部导航栏 -->
+<button class="ai-fab" title="AI 运动助手" onclick="openAiDrawer()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3L13.9 8.1L19 10L13.9 11.9L12 17L10.1 11.9L5 10L10.1 8.1L12 3Z" fill="currentColor"/>
+        <path d="M18.5 15.5L19.4 17.6L21.5 18.5L19.4 19.4L18.5 21.5L17.6 19.4L15.5 18.5L17.6 17.6L18.5 15.5Z" fill="currentColor" opacity="0.88"/>
+    </svg>
+    <span style="font-size:9.5px;font-weight:700;letter-spacing:0.6px;line-height:1;">AI</span>
+</button>
+
+<!-- AI 运动助手抽屉 -->
+<div class="ai-drawer-mask" id="aiDrawer">
+    <div class="ai-drawer">
+        <div class="ai-head">
+            <div style="font-size:15.5px; font-weight:700;">✨ Sportspot AI 运动助手</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn btn-light btn-sm" onclick="clearAiHistory()">清空</button>
+                <button class="close-btn" onclick="closeAiDrawer()">&times;</button>
+            </div>
+        </div>
+        <div class="ai-messages" id="aiMessages"></div>
+        <div class="ai-quick">
+            <button class="ai-chip" onclick="sendAiQuick('帮我推荐附近评分高、性价比好的场馆')">📍 附近高性价比场馆</button>
+            <button class="ai-chip" onclick="sendAiQuick('附近有羽毛球馆和招募中的组局吗？')">🏸 找羽毛球与组局</button>
+            <button class="ai-chip" onclick="sendAiQuick('我想减脂，每周怎么安排运动比较合适？')">🔥 一周减脂计划</button>
+        </div>
+        <div class="ai-input-bar">
+            <input id="aiInput" class="input" placeholder="问我附近场馆、组局或运动建议..."
+                   onkeydown="if(event.key==='Enter') sendAiMessage()">
+            <button id="aiSendBtn" class="btn btn-primary" style="white-space:nowrap;" onclick="sendAiMessage()">发送</button>
+        </div>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchPage('home', 'Sportspot', this)">
+        <span class="ico">🏠</span><span>首页</span>
+    </button>
+    <button class="nav-item" id="nav-mall" onclick="switchPage('mall', '特惠商城', this)">
+        <span class="ico">🛍️</span><span>商城</span>
+    </button>
+    <button class="nav-item" id="nav-meetup" onclick="switchPage('meetup', '运动组局', this)">
+        <span class="ico">🤝</span><span>组局</span>
+    </button>
+    <button class="nav-item" id="nav-mine" onclick="switchPage('mine', '个人中心', this)">
+        <span class="ico">👤</span><span>我的</span>
+    </button>
+</nav>
+
+<!-- 城市 / 位置切换弹窗 -->
+<div class="modal-mask" id="cityModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3>📍 选择所在城市 / 位置</h3>
+            <button class="close-btn" onclick="closeModal('cityModal')">&times;</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input id="citySearchInput" class="input" placeholder="输入城市名称搜索，如：重庆、苏州、长沙"
+                   onkeydown="if(event.key==='Enter') searchCity()">
+            <button class="btn btn-primary" style="white-space:nowrap;" onclick="searchCity()">搜索</button>
+        </div>
+        <button class="btn btn-light" style="width:100%;" onclick="locateBrowser()">🎯 使用当前位置</button>
+        <div class="city-grid" id="cityGrid"></div>
+    </div>
+</div>
+
+<!-- 登录弹窗 -->
+<div class="modal-mask" id="loginModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3>🔑 手机号快捷登录</h3>
+            <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+        </div>
+        <div class="form-group">
+            <label>手机号</label>
+            <input id="loginPhone" class="input" value="13800138001" placeholder="请输入11位手机号">
+        </div>
+        <div class="form-group">
+            <label>验证码</label>
+            <div style="display:flex; gap:8px;">
+                <input id="loginCode" class="input" placeholder="6位验证码">
+                <button class="btn btn-light" style="white-space:nowrap;" onclick="sendOtp()">获取验证码</button>
+            </div>
+        </div>
+        <div id="smsPreview" style="display:none; background:#ecfdf5; padding:10px; border-radius:10px; font-size:13px; color:#065f46; margin-bottom:12px;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">登录 / 注册</button>
+    </div>
+</div>
+
+<!-- 场馆详情全屏页 -->
+<div class="detail-overlay" id="venueDetailPage">
+    <div class="detail-container">
+        <div class="detail-hero" id="vdHero">
+            <button class="detail-back" onclick="closeVenueDetail()">&lt;</button>
+        </div>
+        <div class="detail-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <h2 id="vdName" style="font-size:19px; font-weight:700;">场馆名称</h2>
+                <span id="vdDist" style="font-size:13px; color:#ea580c; font-weight:600; white-space:nowrap;"></span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+                <span id="vdScore" style="font-size:13px; color:#ea580c; font-weight:600;"></span>
+                <span id="vdCat" style="font-size:13px; color:var(--text-sub);"></span>
+            </div>
+            <div id="vdMeta" style="font-size:13px; color:var(--text-sub); margin-top:8px; line-height:1.7;"></div>
+            <div class="detail-actions">
+                <button class="btn btn-light" onclick="quickMeetupFromVenue()">🤝 组局</button>
+                <button class="btn btn-light" onclick="openVenueMap()">🗺️ 地图</button>
+            </div>
+        </div>
+        <div class="detail-tabs">
+            <button class="detail-tab active" id="vdTabGroup" onclick="switchDetailTab('group')">团购</button>
+            <button class="detail-tab" id="vdTabReview" onclick="switchDetailTab('review')">评价</button>
+        </div>
+        <div class="detail-body">
+            <div id="vdGroupPane">
+                <div style="font-size:16px; font-weight:700; margin:2px 0 12px;">场馆团购</div>
+                <div id="vdPackages"></div>
+            </div>
+            <div id="vdReviewPane" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 发起组局弹窗 -->
+<div class="modal-mask" id="meetupModal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3>🤝 发起运动组局</h3>
+            <button class="close-btn" onclick="closeModal('meetupModal')">&times;</button>
+        </div>
+        <div class="form-group">
+            <label>运动项目</label>
+            <select id="muCat"></select>
+        </div>
+        <div class="form-group">
+            <label>选择场馆</label>
+            <select id="muVenueSelect"></select>
+        </div>
+        <div class="form-group">
+            <label>活动标题</label>
+            <input id="muTitle" class="input" value="周末一起运动，欢迎加入！">
+        </div>
+        <div style="display:flex; gap:10px;">
+            <div class="form-group" style="flex:1;">
+                <label>总人数</label>
+                <input id="muMaxPeople" class="input" type="number" min="2" value="4">
+            </div>
+            <div class="form-group" style="flex:2;">
+                <label>开始时间</label>
+                <input id="muStartTime" class="input" type="datetime-local">
+            </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createMeetup()">确认发布</button>
+    </div>
+</div>
+
+<script>
+    const CAT_ICONS = {
+        '健身房': '🏋️', '跑步': '🏃', '羽毛球': '🏸', '乒乓球': '🏓',
+        '篮球': '🏀', '游泳': '🏊', '网球': '🎾', '瑜伽普拉提': '🧘'
+    };
+    const PRESET_CITIES = [
+        { name: '北京市', x: 116.46, y: 39.92 },
+        { name: '上海市', x: 121.50, y: 31.24 },
+        { name: '广州市', x: 113.32, y: 23.13 },
+        { name: '深圳市', x: 114.06, y: 22.54 },
+        { name: '杭州市', x: 120.15, y: 30.28 },
+        { name: '成都市', x: 104.07, y: 30.67 },
+        { name: '武汉市', x: 114.30, y: 30.60 },
+        { name: '南京市', x: 118.80, y: 32.06 },
+        { name: '西安市', x: 108.94, y: 34.34 }
+    ];
+
+    let token = localStorage.getItem('sl_token') || '';
+    let currentUser = null;
+    let currentCity = JSON.parse(localStorage.getItem('sl_city') || '{"name":"北京市","x":116.46,"y":39.92}');
+    let categories = [];
+    let activeCatId = 0; // 0 代表全部
+    let mallCatId = 0;   // 商城筛选分类ID，0 代表全部
+    let mallType = null; // 商城套餐类型：null-全部 0-畅销套餐 1-特价秒杀
+    let activeVenueId = null;
+    let venuePage = 1;
+    let venueTotal = 0;
+    let venueLoading = false;
+    let venueHasMore = true;
+    let loadedVenues = [];
+    let myOrderIds = JSON.parse(localStorage.getItem('sl_orders') || '[]');
+    let searchKeyword = '';
+    let searchTimer = null;
+
+    function toast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    async function api(url, options = {}) {
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        if (token) headers['authorization'] = token;
+        const resp = await fetch(url, { ...options, headers });
+        if (resp.status === 401) {
+            toast('请先登录后再操作');
+            openLoginModal();
+            throw new Error('UNAUTHORIZED');
+        }
+        return await resp.json();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openLoginModal() { document.getElementById('loginModal').classList.add('open'); }
+
+    function switchPage(page, title, btn) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+        btn.classList.add('active');
+        document.getElementById('topPageTitle').textContent = title;
+        if (page === 'meetup') loadMeetups();
+        if (page === 'mall') loadMallVouchers();
+        if (page === 'mine') { checkMe(); loadMyOrders(); }
+    }
+
+    /* 位置切换与城市搜索 */
+    function renderCityLabel() {
+        document.getElementById('currentCityLabel').textContent = currentCity.name;
+    }
+
+    function openCityModal() {
+        document.getElementById('citySearchInput').value = '';
+        const grid = document.getElementById('cityGrid');
+        grid.innerHTML = PRESET_CITIES.map(c => `
+            <button class="city-btn ${c.name === currentCity.name ? 'active' : ''}"
+                    onclick="selectCity('${c.name}', ${c.x}, ${c.y})">${c.name}</button>
+        `).join('');
+        document.getElementById('cityModal').classList.add('open');
+    }
+
+    function selectCity(name, x, y) {
+        currentCity = { name, x, y };
+        localStorage.setItem('sl_city', JSON.stringify(currentCity));
+        renderCityLabel();
+        closeModal('cityModal');
+        // 切换地址后重置搜索并切回「全部」，触发一次完整拉取
+        searchKeyword = '';
+        document.getElementById('venueSearchInput').value = '';
+        document.getElementById('venueSearchClear').classList.remove('show');
+        activeCatId = 0;
+        const pills = document.querySelectorAll('#catScroll .cat-pill');
+        pills.forEach((p, idx) => p.classList.toggle('active', idx === 0));
+        document.getElementById('venueListTitle').textContent = '附近全部场馆';
+        resetAndLoadVenues(true);
+        toast(`已切换至 ${name}`);
+    }
+
+    async function searchCity() {
+        const kw = document.getElementById('citySearchInput').value.trim();
+        if (!kw) { toast('请输入城市名称'); return; }
+        const res = await api(`/venue/city/search?keyword=${encodeURIComponent(kw)}`);
+        if (!res.success || !res.data) {
+            toast(res.errorMsg || '未找到该城市');
+            return;
+        }
+        selectCity(res.data.name, res.data.x, res.data.y);
+    }
+
+    async function locateByIpFallback(silent = false) {
+        try {
+            const res = await api('/venue/city/ip');
+            if (res.success && res.data) {
+                if (silent) {
+                    currentCity = { name: res.data.name, x: res.data.x, y: res.data.y };
+                    localStorage.setItem('sl_city', JSON.stringify(currentCity));
+                    renderCityLabel();
+                    resetAndLoadVenues(false);
+                } else {
+                    selectCity(res.data.name, res.data.x, res.data.y);
+                }
+                return;
+            }
+        } catch (e) {}
+        if (silent) {
+            resetAndLoadVenues(false);
+        } else {
+            toast('定位失败，请搜索城市');
+        }
+    }
+
+    function locateBrowser(silent = false) {
+        if (!silent) toast('正在获取当前位置...');
+        const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!navigator.geolocation || !isSecure) {
+            locateByIpFallback(silent);
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(async pos => {
+            const x = Number(pos.coords.longitude.toFixed(4));
+            const y = Number(pos.coords.latitude.toFixed(4));
+            let cityName = '当前位置';
+            try {
+                const res = await api(`/venue/city/regeo?x=${x}&y=${y}`);
+                if (res.success && res.data?.name) cityName = res.data.name;
+            } catch (e) {}
+            if (silent) {
+                currentCity = { name: cityName, x, y };
+                localStorage.setItem('sl_city', JSON.stringify(currentCity));
+                renderCityLabel();
+                resetAndLoadVenues(false);
+            } else {
+                selectCity(cityName, x, y);
+            }
+        }, () => locateByIpFallback(silent), { timeout: 5000 });
+    }
+
+    /* 横向滑动分类（含全部） */
+    async function loadCategories() {
+        const res = await api('/category/list');
+        if (!res.success) return;
+        categories = res.data || [];
+        const scroll = document.getElementById('catScroll');
+        const mallScroll = document.getElementById('mallCatScroll');
+        const muCat = document.getElementById('muCat');
+        const filterCat = document.getElementById('meetupFilterCat');
+        scroll.innerHTML = '';
+        mallScroll.innerHTML = '';
+        muCat.innerHTML = '';
+        filterCat.innerHTML = '<option value="">全部运动</option>';
+
+        const allBtn = document.createElement('button');
+        allBtn.className = 'cat-pill active';
+        allBtn.textContent = '全部';
+        allBtn.onclick = () => selectCategory(0, '全部', allBtn);
+        scroll.appendChild(allBtn);
+
+        const mallAllBtn = document.createElement('button');
+        mallAllBtn.className = 'cat-pill active';
+        mallAllBtn.textContent = '全部';
+        mallAllBtn.onclick = () => selectMallCategory(0, '全部', mallAllBtn);
+        mallScroll.appendChild(mallAllBtn);
+
+        categories.forEach(c => {
+            const icon = CAT_ICONS[c.name] || '🏅';
+            const btn = document.createElement('button');
+            btn.className = 'cat-pill';
+            btn.textContent = c.name;
+            btn.onclick = () => selectCategory(c.id, c.name, btn);
+            scroll.appendChild(btn);
+
+            const mBtn = document.createElement('button');
+            mBtn.className = 'cat-pill';
+            mBtn.textContent = c.name;
+            mBtn.onclick = () => selectMallCategory(c.id, c.name, mBtn);
+            mallScroll.appendChild(mBtn);
+
+            muCat.add(new Option(`${icon} ${c.name}`, c.id));
+            filterCat.add(new Option(`${icon} ${c.name}`, c.id));
+        });
+    }
+
+    function onSearchInput(val) {
+        document.getElementById('venueSearchClear').classList.toggle('show', val.trim().length > 0);
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            searchKeyword = val.trim();
+            document.getElementById('venueListTitle').textContent =
+                searchKeyword ? `搜索 "${searchKeyword}"` : (activeCatId === 0 ? '附近全部场馆' : `附近${categories.find(c => c.id === activeCatId)?.name || ''}`);
+            resetAndLoadVenues(false);
+        }, 300);
+    }
+
+    function triggerSearch() {
+        clearTimeout(searchTimer);
+        const val = document.getElementById('venueSearchInput').value.trim();
+        searchKeyword = val;
+        document.getElementById('venueSearchClear').classList.toggle('show', val.length > 0);
+        document.getElementById('venueListTitle').textContent =
+            searchKeyword ? `搜索 "${searchKeyword}"` : (activeCatId === 0 ? '附近全部场馆' : `附近${categories.find(c => c.id === activeCatId)?.name || ''}`);
+        resetAndLoadVenues(false);
+    }
+
+    function clearVenueSearch() {
+        document.getElementById('venueSearchInput').value = '';
+        document.getElementById('venueSearchClear').classList.remove('show');
+        searchKeyword = '';
+        document.getElementById('venueListTitle').textContent =
+            activeCatId === 0 ? '附近全部场馆' : `附近${categories.find(c => c.id === activeCatId)?.name || ''}`;
+        resetAndLoadVenues(false);
+    }
+
+    function selectCategory(catId, catName, btn) {
+        activeCatId = catId;
+        searchKeyword = '';
+        document.getElementById('venueSearchInput').value = '';
+        document.getElementById('venueSearchClear').classList.remove('show');
+        document.querySelectorAll('#catScroll .cat-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('venueListTitle').textContent = catId === 0 ? '附近全部场馆' : `附近${catName}`;
+        resetAndLoadVenues(false);
+    }
+
+    let pendingForceSync = false;
+    let venueRequestSeq = 0;
+
+    function resetAndLoadVenues(forceSync = false) {
+        venueRequestSeq++;
+        venuePage = 1;
+        venueTotal = 0;
+        venueHasMore = true;
+        venueLoading = false;
+        loadedVenues = [];
+        pendingForceSync = forceSync;
+        document.getElementById('venueList').innerHTML = '';
+        loadMoreVenues();
+    }
+
+    async function loadMoreVenues() {
+        if (venueLoading || !venueHasMore) return;
+        venueLoading = true;
+        const mySeq = venueRequestSeq;
+        const tip = document.getElementById('venueScrollTip');
+        tip.textContent = searchKeyword ? '正在搜索场馆...' : '正在加载附近场馆...';
+
+        try {
+            const url = searchKeyword
+                ? `/venue/search?keyword=${encodeURIComponent(searchKeyword)}&current=${venuePage}`
+                : `/venue/nearby?categoryId=${activeCatId}&current=${venuePage}&x=${currentCity.x}&y=${currentCity.y}&forceSync=${pendingForceSync}`;
+            pendingForceSync = false;
+            const res = await api(url);
+            if (mySeq !== venueRequestSeq) {
+                return;
+            }
+            if (!res.success) {
+                tip.textContent = res.errorMsg || '加载失败';
+                venueLoading = false;
+                return;
+            }
+            const list = res.data || [];
+            venueTotal = res.total || list.length;
+
+            if (venuePage === 1 && list.length === 0) {
+                document.getElementById('venueList').innerHTML = searchKeyword
+                    ? '<div class="empty">未找到匹配的运动场馆，换个关键词试试</div>'
+                    : '<div class="empty">附近暂未发现该类场馆，可切换城市试试</div>';
+                venueHasMore = false;
+                tip.textContent = '';
+                venueLoading = false;
+                return;
+            }
+
+            loadedVenues = loadedVenues.concat(list);
+            const catIconMap = Object.fromEntries(categories.map(c => [c.id, CAT_ICONS[c.name] || '🏟️']));
+            const html = list.map(v => {
+                const dist = v.distance != null
+                    ? (v.distance >= 1000 ? (v.distance / 1000).toFixed(2) + 'km' : Math.round(v.distance) + 'm')
+                    : '';
+                const score = v.score ? (v.score / 10).toFixed(1) : '4.8';
+                const icon = catIconMap[v.categoryId] || '🏟️';
+                const thumbHtml = v.images
+                    ? `<img class="venue-thumb" src="${v.images}" alt="${v.name}" onerror="this.outerHTML='<div class=\\'venue-thumb-fallback\\'>${icon}</div>'">`
+                    : `<div class="venue-thumb-fallback">${icon}</div>`;
+                return `
+                <div class="card" onclick="openVenueModal(${v.id})">
+                    <div class="venue-row">
+                        ${thumbHtml}
+                        <div class="venue-body">
+                            <div>
+                                <div class="venue-top">
+                                    <div class="venue-name">${v.name}</div>
+                                    ${dist ? `<span class="dist-tag">📍 ${dist}</span>` : ''}
+                                </div>
+                                <div class="venue-meta">
+                                    <span class="venue-addr">${v.area || ''} · ${v.address || '暂无详细地址'}</span>
+                                    <span>营业时间 ${v.openHours || '08:00-22:00'} · 已售 ${v.sold || 0}</span>
+                                </div>
+                            </div>
+                            <div class="venue-bottom">
+                                <span class="price">¥${v.avgPrice || 68} <small>/人起</small></span>
+                                <span class="score-pill">⭐ ${score}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            document.getElementById('venueList').insertAdjacentHTML('beforeend', html);
+
+            if (loadedVenues.length >= venueTotal || list.length === 0) {
+                venueHasMore = false;
+                tip.textContent = '—— 已展示全部附近场馆 ——';
+            } else {
+                venuePage++;
+                tip.textContent = '上滑加载更多';
+            }
+        } catch (e) {
+            if (mySeq !== venueRequestSeq) return;
+            tip.textContent = '加载出错，请稍后重试';
+        }
+        if (mySeq === venueRequestSeq) {
+            venueLoading = false;
+        }
+    }
+
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && document.getElementById('page-home').classList.contains('active')) {
+            loadMoreVenues();
+        }
+    }, { rootMargin: '120px' });
+    observer.observe(document.getElementById('scrollSentinel'));
+
+    /* 场馆详情页（团购套餐 + 随机生成评价 + 地图导航） */
+    let activeVenueObj = null;
+    let activeVenueVouchers = [];
+
+    function closeVenueDetail() {
+        document.getElementById('venueDetailPage').classList.remove('open');
+    }
+
+    function switchDetailTab(tab) {
+        document.getElementById('vdTabGroup').classList.toggle('active', tab === 'group');
+        document.getElementById('vdTabReview').classList.toggle('active', tab === 'review');
+        document.getElementById('vdGroupPane').style.display = tab === 'group' ? 'block' : 'none';
+        document.getElementById('vdReviewPane').style.display = tab === 'review' ? 'block' : 'none';
+    }
+
+    function openVenueMap() {
+        if (!activeVenueObj) return;
+        const url = `https://uri.amap.com/marker?position=${activeVenueObj.x},${activeVenueObj.y}&name=${encodeURIComponent(activeVenueObj.name)}`;
+        window.open(url, '_blank');
+    }
+
+    async function openVenueModal(venueId) {
+        activeVenueId = venueId;
+        activeVenueObj = loadedVenues.find(x => x.id === venueId) || null;
+        switchDetailTab('group');
+        document.getElementById('venueDetailPage').classList.add('open');
+
+        const [vRes, qRes] = await Promise.all([api(`/venue/${venueId}`), api(`/voucher/list/${venueId}`)]);
+        const v = (vRes.success && vRes.data) ? vRes.data : activeVenueObj;
+        if (v) {
+            const distVal = activeVenueObj?.distance;
+            if (distVal != null) v.distance = distVal;
+            activeVenueObj = v;
+
+            const catName = categories.find(c => c.id === v.categoryId)?.name || '运动场馆';
+            const icon = CAT_ICONS[catName] || '🏟️';
+            const hero = document.getElementById('vdHero');
+            hero.innerHTML = (v.images
+                ? `<img src="${v.images}" alt="${v.name}" onerror="this.style.display='none'">`
+                : `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:64px;">${icon}</div>`)
+                + `<button class="detail-back" onclick="closeVenueDetail()">&lt;</button>`;
+
+            document.getElementById('vdName').textContent = v.name;
+            document.getElementById('vdDist').textContent = v.distance != null
+                ? (v.distance >= 1000 ? (v.distance / 1000).toFixed(1) + 'km' : Math.round(v.distance) + 'm')
+                : '';
+            const score = v.score ? (v.score / 10).toFixed(1) : '4.8';
+            const reviews = generateVenueReviews(v.id, catName);
+            document.getElementById('vdScore').textContent = `${score} ★★★★★ · ${reviews.length}条评价`;
+            document.getElementById('vdCat').textContent = catName;
+            document.getElementById('vdMeta').innerHTML = `
+                <div>🕒 营业中 周一至周日 ${v.openHours || '08:00-22:00'}</div>
+                <div>📍 ${v.area || ''} · ${v.address || '暂无详细地址'}</div>
+            `;
+            renderVenueReviews(reviews, score);
+        }
+        activeVenueVouchers = qRes.success ? (qRes.data || []) : [];
+        renderDetailPackages();
+    }
+
+    function renderDetailPackages() {
+        const box = document.getElementById('vdPackages');
+        const list = activeVenueVouchers;
+        if (!list.length) {
+            box.innerHTML = '<div class="empty">暂无场馆团购套餐</div>';
+            return;
+        }
+        const catName = categories.find(c => c.id === activeVenueObj?.categoryId)?.name || '运动';
+        const icon = CAT_ICONS[catName] || '🏅';
+        const colors = ['linear-gradient(135deg,#ec4899,#be185d)', 'linear-gradient(135deg,#f59e0b,#d97706)'];
+
+        box.innerHTML = list.map((q, idx) => {
+            const isSeckill = q.type === 1;
+            const tagLabel = isSeckill ? '特价秒杀' : '畅销套餐';
+            const tagCls = isSeckill ? 'blue' : '';
+            const showOld = q.actualValue && q.actualValue > q.payValue;
+            return `
+            <div class="pkg-card">
+                <div class="pkg-icon" style="background:${colors[idx % colors.length]};">${icon}</div>
+                <div style="flex:1; min-width:0;">
+                    <span class="pkg-tag ${tagCls}">${tagLabel}</span>
+                    <div style="font-size:15px; font-weight:700; color:var(--text);">${q.title}</div>
+                    <div style="font-size:12px; color:var(--text-sub); margin-top:3px;">${q.subTitle || ''}</div>
+                    <div style="font-size:11.5px; color:#9ca3af; margin-top:2px;">${q.rules || ''}</div>
+                    <div style="margin-top:6px; font-size:16px; font-weight:700; color:#ea580c;">
+                        ¥${(q.payValue / 100).toFixed(2)}
+                        ${showOld ? `<del style="color:#9ca3af;font-weight:400;font-size:12px;margin-left:4px;">¥${(q.actualValue / 100).toFixed(2)}</del>` : ''}
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="buyPackage(${q.id})">${isSeckill ? '立即抢购' : '购买'}</button>
+            </div>`;
+        }).join('');
+    }
+
+    function generateVenueReviews(venueId, catName) {
+        const names = ['追风少年', '羽球小周', '健身狂魔老李', '晨跑阿杰', '瑜伽静静', '周末运动局'];
+        const contents = [
+            `${catName}场地环境很干净，灯光不刺眼，周末过来运动体验很棒！`,
+            `位置好找，前台服务态度很好，核销套餐很方便，性价比高。`,
+            `设施挺新的，更衣室和淋浴间都很整洁，下班常和朋友一起来。`,
+            `团购套餐很划算，教练和工作人员都很热情，强烈推荐！`,
+            `场地空间宽敞，高峰期也不算特别挤，下次还会继续来打卡。`
+        ];
+        const count = 3 + (venueId % 4);
+        const list = [];
+        for (let i = 0; i < count; i++) {
+            const idx = (venueId + i) % names.length;
+            const cIdx = (venueId + i * 2) % contents.length;
+            list.push({
+                user: names[idx],
+                stars: (i % 3 === 0) ? 4 : 5,
+                content: contents[cIdx],
+                date: `2026-12-${String(14 - i).padStart(2, '0')}`
+            });
+        }
+        return list;
+    }
+
+    function renderVenueReviews(reviews, score) {
+        const box = document.getElementById('vdReviewPane');
+        box.innerHTML = `
+            <div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <span style="font-size:24px;font-weight:700;color:#ea580c;">${score}</span>
+                    <span style="font-size:13px;color:#ea580c;margin-left:6px;">★★★★★</span>
+                </div>
+                <span style="font-size:13px;color:var(--text-sub);">共 ${reviews.length} 条真实体验评价</span>
+            </div>
+        ` + reviews.map(r => `
+            <div class="review-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <span style="font-weight:700;font-size:14px;">👤 ${r.user}</span>
+                    <span style="font-size:12px;color:var(--text-sub);">${r.date}</span>
+                </div>
+                <div style="font-size:12px;color:#f59e0b;margin-bottom:5px;">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+                <div style="font-size:13.5px;color:var(--text);line-height:1.6;">${r.content}</div>
+            </div>
+        `).join('');
+    }
+
+    async function buyPackage(voucherId) {
+        const res = await api(`/voucher-order/buy/${voucherId}`, { method: 'POST' });
+        if (!res.success) { toast(res.errorMsg || '购买失败'); return; }
+        const orderId = String(res.data);
+        if (!myOrderIds.includes(orderId)) {
+            myOrderIds.unshift(orderId);
+            localStorage.setItem('sl_orders', JSON.stringify(myOrderIds.slice(0, 30)));
+        }
+        toast('下单成功！请前往「我的」完成支付');
+        if (activeVenueId) openVenueModal(activeVenueId);
+    }
+
+    function renderVoucherItem(q, venueName) {
+        const isSeckill = q.type === 1;
+        return `
+        <div class="voucher-card">
+            <div>
+                ${venueName ? `<div class="voucher-venue">🏟️ ${venueName}</div>` : ''}
+                <div class="voucher-title">
+                    <span class="badge ${isSeckill ? 'badge-amber' : 'badge-green'}" style="margin-right:4px;">${isSeckill ? '特价秒杀' : '畅销套餐'}</span>
+                    ${q.title}
+                </div>
+                <div class="voucher-sub">${q.subTitle || q.rules || '全场通用'}${isSeckill ? ` · 余 ${q.stock ?? '-'} 张` : ''}</div>
+                <div style="margin-top:4px;font-weight:700;color:var(--orange);">
+                    ¥${(q.payValue / 100).toFixed(2)} ${q.actualValue && q.actualValue > q.payValue ? `<del style="color:#9ca3af;font-weight:400;font-size:12px;">¥${(q.actualValue / 100).toFixed(2)}</del>` : ''}
+                </div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="flex-shrink:0;" onclick="event.stopPropagation(); seckill(${q.id})">${isSeckill ? '立即抢购' : '购买'}</button>
+        </div>`;
+    }
+
+    async function seckill(voucherId) {
+        const res = await api(`/voucher-order/buy/${voucherId}`, { method: 'POST' });
+        if (!res.success) { toast(res.errorMsg || '抢购失败'); return; }
+        const orderId = String(res.data);
+        if (!myOrderIds.includes(orderId)) {
+            myOrderIds.unshift(orderId);
+            localStorage.setItem('sl_orders', JSON.stringify(myOrderIds.slice(0, 30)));
+        }
+        toast('下单成功！请前往「我的」完成支付');
+        if (document.getElementById('page-mall').classList.contains('active')) {
+            setTimeout(() => loadMallVouchers(), 600);
+        }
+    }
+
+    function selectMallCategory(catId, catName, btn) {
+        mallCatId = catId;
+        document.querySelectorAll('#mallCatScroll .cat-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        loadMallVouchers();
+    }
+
+    function selectMallType(type, btn) {
+        mallType = type;
+        document.querySelectorAll('#mallTypeBar .mall-type-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        loadMallVouchers();
+    }
+
+    /* 商城：按运动分类与套餐类型查询上架特惠券 */
+    async function loadMallVouchers() {
+        const box = document.getElementById('mallVoucherList');
+        box.innerHTML = '<div class="load-tip">正在加载套餐...</div>';
+        try {
+            const params = new URLSearchParams();
+            if (mallCatId > 0) params.set('categoryId', mallCatId);
+            if (mallType !== null) params.set('type', mallType);
+            const qs = params.toString();
+            const res = await api('/voucher/mall' + (qs ? '?' + qs : ''));
+            const list = res.success ? (res.data || []) : [];
+            if (!list.length) {
+                box.innerHTML = '<div class="empty">暂无符合条件的套餐</div>';
+                return;
+            }
+            box.innerHTML = list.map(q => renderVoucherItem(q, q.venueName || '精选运动场馆')).join('');
+        } catch (e) {
+            box.innerHTML = '<div class="empty">加载失败，请稍后重试</div>';
+        }
+    }
+
+    /* 组局 */
+    async function loadMeetups() {
+        const cat = document.getElementById('meetupFilterCat').value;
+        const st = document.getElementById('meetupFilterStatus').value;
+        const params = new URLSearchParams();
+        if (cat) params.set('categoryId', cat);
+        if (st) params.set('status', st);
+        const res = await api('/meetup/list?' + params.toString());
+        const box = document.getElementById('meetupList');
+        const list = res.success ? (res.data || []) : [];
+        if (!list.length) {
+            box.innerHTML = '<div class="empty">暂无组局活动，点击「发起组局」组一局吧！</div>';
+            return;
+        }
+        const catMap = Object.fromEntries(categories.map(c => [c.id, c.name]));
+        box.innerHTML = list.map(m => {
+            const full = m.status !== 1;
+            const joined = Boolean(m.joined);
+            return `
+            <div class="card">
+                <div class="venue-top">
+                    <div class="venue-name">${m.title}</div>
+                    <span class="badge ${full ? 'badge-gray' : 'badge-green'}">${full ? '已满员' : '招募中'}</span>
+                </div>
+                <div class="venue-meta">
+                    <span>🏅 ${catMap[m.categoryId] || '运动'} · 场馆 #${m.venueId}</span>
+                    <span>👥 人数：<strong>${m.currentPeople} / ${m.maxPeople}</strong> · 开始：${(m.startTime || '').replace('T', ' ')}</span>
+                </div>
+                <div class="venue-bottom">
+                    <button class="btn ${joined ? 'btn-danger' : 'btn-light'} btn-sm" ${joined ? '' : 'disabled'} onclick="quitMeetup(${m.id})">退出</button>
+                    <button class="btn btn-primary btn-sm" ${(full || joined) ? 'disabled' : ''} onclick="joinMeetup(${m.id})">${joined ? '已加入' : '加入组局'}</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function openMeetupModal(presetVenueId = null) {
+        const sel = document.getElementById('muVenueSelect');
+        sel.innerHTML = '';
+        if (loadedVenues.length) {
+            loadedVenues.forEach(v => sel.add(new Option(v.name, v.id)));
+        } else {
+            sel.add(new Option('默认场馆 #115', 115));
+        }
+        if (presetVenueId) sel.value = String(presetVenueId);
+        document.getElementById('muCat').value = activeCatId > 0 ? activeCatId : (categories[0]?.id || 1);
+        document.getElementById('muStartTime').value = new Date(Date.now() + 86400000).toISOString().slice(0, 16);
+        document.getElementById('meetupModal').classList.add('open');
+    }
+
+    function quickMeetupFromVenue() {
+        closeVenueDetail();
+        document.getElementById('nav-meetup').click();
+        openMeetupModal(activeVenueId);
+    }
+
+    async function createMeetup() {
+        const res = await api('/meetup', {
+            method: 'POST',
+            body: JSON.stringify({
+                categoryId: Number(document.getElementById('muCat').value),
+                venueId: Number(document.getElementById('muVenueSelect').value),
+                title: document.getElementById('muTitle').value.trim(),
+                maxPeople: Number(document.getElementById('muMaxPeople').value),
+                startTime: document.getElementById('muStartTime').value + ':00'
+            })
+        });
+        if (!res.success) { toast(res.errorMsg || '发起失败'); return; }
+        closeModal('meetupModal');
+        toast('组局发起成功！');
+        loadMeetups();
+    }
+
+    async function joinMeetup(id) {
+        const res = await api(`/meetup/join/${id}`, { method: 'POST' });
+        if (!res.success) { toast(res.errorMsg || '加入失败'); return; }
+        toast('加入组局成功！');
+        loadMeetups();
+    }
+
+    async function quitMeetup(id) {
+        const res = await api(`/meetup/quit/${id}`, { method: 'DELETE' });
+        if (!res.success) { toast(res.errorMsg || '退出失败'); return; }
+        toast('已退出组局');
+        loadMeetups();
+    }
+
+    /* 用户登录、打卡与订单 */
+    async function checkMe() {
+        if (!token) { updateUserUI(); return; }
+        try {
+            const resp = await fetch('/user/me', { headers: { 'authorization': token } });
+            if (resp.status === 401) {
+                token = '';
+                localStorage.removeItem('sl_token');
+                currentUser = null;
+            } else {
+                const json = await resp.json();
+                if (json.success) {
+                    currentUser = json.data;
+                    loadSignCount();
+                }
+            }
+        } catch (e) {}
+        updateUserUI();
+    }
+
+    function updateUserUI() {
+        const topBtn = document.getElementById('topUserBtn');
+        const mineName = document.getElementById('mineName');
+        const minePhone = document.getElementById('minePhone');
+        const mineAuthBtn = document.getElementById('mineAuthBtn');
+
+        if (currentUser) {
+            const name = currentUser.nickName || ('运动达人' + currentUser.id);
+            topBtn.textContent = '👤';
+            topBtn.title = name;
+            topBtn.classList.add('user-icon-btn');
+            topBtn.onclick = () => document.getElementById('nav-mine').click();
+            mineName.textContent = name;
+            minePhone.textContent = '已登录 · 准备好去挥洒汗水了吗';
+            mineAuthBtn.textContent = '退出登录';
+            mineAuthBtn.onclick = () => {
+                token = '';
+                currentUser = null;
+                localStorage.removeItem('sl_token');
+                document.getElementById('mineSignDesc').textContent = '坚持运动，记录每一次汗水';
+                updateUserUI();
+                loadMyOrders();
+                toast('已退出登录');
+            };
+        } else {
+            topBtn.textContent = '登录';
+            topBtn.title = '登录 / 注册';
+            topBtn.classList.remove('user-icon-btn');
+            topBtn.onclick = openLoginModal;
+            mineName.textContent = '未登录运动达人';
+            minePhone.textContent = '点击右侧按钮登录体验完整功能';
+            mineAuthBtn.textContent = '去登录';
+            mineAuthBtn.onclick = openLoginModal;
+        }
+    }
+
+    async function sendOtp() {
+        const phone = document.getElementById('loginPhone').value.trim();
+        const res = await api(`/user/code?phone=${encodeURIComponent(phone)}`, { method: 'POST' });
+        if (!res.success) { toast(res.errorMsg || '发送失败'); return; }
+        const box = document.getElementById('smsPreview');
+        box.style.display = 'block';
+        box.innerHTML = `📩 短信验证码：<strong>${res.data || '已发送'}</strong>`;
+    }
+
+    async function doLogin() {
+        const phone = document.getElementById('loginPhone').value.trim();
+        const code = document.getElementById('loginCode').value.trim();
+        const res = await api('/user/login', { method: 'POST', body: JSON.stringify({ phone, code }) });
+        if (!res.success) { toast(res.errorMsg || '登录失败'); return; }
+        token = res.data;
+        localStorage.setItem('sl_token', token);
+        closeModal('loginModal');
+        await checkMe();
+        loadMyOrders();
+        toast('登录成功');
+    }
+
+    async function handleSign() {
+        const res = await api('/user/sign', { method: 'POST' });
+        if (res.success) {
+            toast('今日运动打卡成功 💪');
+            loadSignCount();
+        } else {
+            toast(res.errorMsg || '打卡失败');
+        }
+    }
+
+    async function loadSignCount() {
+        if (!token) return;
+        try {
+            const res = await api('/user/sign/count');
+            if (res.success) {
+                document.getElementById('mineSignDesc').textContent = `本月已连续运动打卡 ${res.data} 天`;
+            }
+        } catch (e) {}
+    }
+
+    async function loadMyOrders() {
+        const box = document.getElementById('myOrderList');
+        if (!token) {
+            box.innerHTML = '<div class="empty">登录后查看你的场馆券订单</div>';
+            return;
+        }
+        let orders = [];
+        try {
+            const res = await api('/voucher-order/my');
+            if (res.success && res.data) orders = res.data;
+        } catch (e) {}
+        if (!orders.length) {
+            box.innerHTML = '<div class="empty">暂无订单，去首页或商城看看特惠券吧</div>';
+            return;
+        }
+        const statusMap = {
+            1: ['待支付', 'badge-amber'],
+            2: ['已支付', 'badge-green'],
+            3: ['已核销', 'badge-green'],
+            4: ['已超时取消', 'badge-gray']
+        };
+        box.innerHTML = orders.map(o => {
+            const [label, cls] = statusMap[o.status] || ['未知', 'badge-gray'];
+            return `
+            <div class="card">
+                <div class="venue-top">
+                    <div class="venue-name" style="font-size:14.5px;">订单 #${o.id}</div>
+                    <span class="badge ${cls}">${label}</span>
+                </div>
+                <div class="venue-meta">
+                    <span>下单时间：${(o.createTime || '').replace('T', ' ')}</span>
+                    ${o.payTime ? `<span>支付时间：${o.payTime.replace('T', ' ')}</span>` : ''}
+                </div>
+                ${o.status === 1 ? `
+                <div class="venue-bottom">
+                    <span style="font-size:12px;color:#b45309;">请尽快完成支付</span>
+                    <button class="btn btn-primary btn-sm" onclick="payOrder('${o.id}')">立即支付</button>
+                </div>` : ''}
+                ${o.status === 4 ? `
+                <div class="venue-bottom">
+                    <span style="font-size:12px;color:var(--text-sub);">订单已超时关闭</span>
+                    <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">删除</button>
+                </div>` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    async function deleteOrder(orderId) {
+        const res = await api(`/voucher-order/${orderId}`, { method: 'DELETE' });
+        if (!res.success) { toast(res.errorMsg || '删除失败'); return; }
+        toast('已删除订单');
+        loadMyOrders();
+    }
+
+    async function payOrder(orderId) {
+        const res = await api(`/voucher-order/pay/${orderId}`, { method: 'POST' });
+        if (!res.success) { toast(res.errorMsg || '支付失败'); return; }
+        toast('支付成功！');
+        loadMyOrders();
+    }
+
+    async function init() {
+        renderCityLabel();
+        await checkMe();
+        await loadCategories();
+        renderAiMessages();
+        if (!sessionStorage.getItem('sl_loc_done')) {
+            sessionStorage.setItem('sl_loc_done', '1');
+            document.getElementById('venueScrollTip').textContent = '正在定位附近场馆...';
+            locateBrowser(true);
+        } else {
+            resetAndLoadVenues();
+        }
+    }
+
+    /* AI 运动助手多轮对话 */
+    let aiHistory = [];
+    let aiSending = false;
+
+    function openAiDrawer() {
+        document.getElementById('aiDrawer').classList.add('open');
+        renderAiMessages();
+    }
+
+    function closeAiDrawer() {
+        document.getElementById('aiDrawer').classList.remove('open');
+    }
+
+    function clearAiHistory() {
+        aiHistory = [];
+        renderAiMessages();
+    }
+
+    function renderAiMessages() {
+        const box = document.getElementById('aiMessages');
+        if (!aiHistory.length) {
+            box.innerHTML = `
+                <div class="ai-msg bot">
+                    <div class="ai-bubble">你好！我是 Sportspot AI 运动助手 🏅\n我可以结合你当前所在城市（${currentCity.name}）的真实场馆与组局，为你推荐好去处或制定运动计划，随时问我吧！</div>
+                </div>`;
+            return;
+        }
+        box.innerHTML = aiHistory.map(m => {
+            const cls = m.role === 'user' ? 'user' : 'bot';
+            const venuesHtml = (m.venues || []).map(v => `
+                <div class="ai-venue-mini" onclick="closeAiDrawer(); openVenueModal(${v.id});">
+                    <span>🏟️ <strong>${v.name}</strong></span>
+                    <span style="color:var(--primary-dark);font-weight:600;">去看看 &gt;</span>
+                </div>
+            `).join('');
+            return `
+                <div class="ai-msg ${cls}">
+                    <div class="ai-bubble">${formatAiText(m.content)}</div>
+                    ${venuesHtml}
+                </div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatAiText(str) {
+        return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function sendAiQuick(text) {
+        document.getElementById('aiInput').value = text;
+        sendAiMessage();
+    }
+
+    async function sendAiMessage() {
+        if (aiSending) return;
+        const input = document.getElementById('aiInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const historySnapshot = aiHistory.map(h => ({ role: h.role, content: h.content }));
+        aiHistory.push({ role: 'user', content: text });
+        input.value = '';
+        aiSending = true;
+        document.getElementById('aiSendBtn').disabled = true;
+        aiHistory.push({ role: 'assistant', content: '正在思考中...' });
+        renderAiMessages();
+
+        try {
+            const res = await api('/ai/chat', {
+                method: 'POST',
+                body: JSON.stringify({
+                    message: text,
+                    x: currentCity.x,
+                    y: currentCity.y,
+                    cityName: currentCity.name,
+                    history: historySnapshot
+                })
+            });
+            aiHistory.pop();
+            if (res.success && res.data) {
+                aiHistory.push({
+                    role: 'assistant',
+                    content: res.data.reply || '暂时无法回答，请稍后再试',
+                    venues: res.data.venues || []
+                });
+            } else {
+                aiHistory.push({ role: 'assistant', content: res.errorMsg || '请求过于频繁，请稍后再试' });
+            }
+        } catch (e) {
+            aiHistory.pop();
+            aiHistory.push({ role: 'assistant', content: '网络开小差了，请稍后再试' });
+        }
+        aiSending = false;
+        document.getElementById('aiSendBtn').disabled = false;
+        renderAiMessages();
+    }
+
+    init();
+</script>
+</body>
+</html>
