@@ -15,7 +15,7 @@
     <artifactId>SportSpot</artifactId>
     <version>1.0.0</version>
     <name>SportSpot</name>
-    <description>SportLink 同城运动社交与场馆预约平台</description>
+    <description>SportSpot 同城运动场馆预约与组局平台</description>
 
     <properties>
         <java.version>17</java.version>

@@ -7,8 +7,10 @@ import com.grandbear.common.Result;
 import com.grandbear.dto.UserDTO;
 import com.grandbear.entity.MeetupMember;
 import com.grandbear.entity.SportMeetup;
+import com.grandbear.entity.SportVenue;
 import com.grandbear.mapper.MeetupMemberMapper;
 import com.grandbear.mapper.SportMeetupMapper;
+import com.grandbear.mapper.SportVenueMapper;
 import com.grandbear.service.ISportMeetupService;
 import com.grandbear.utils.UserHolder;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -32,6 +35,9 @@ public class SportMeetupServiceImpl extends ServiceImpl<SportMeetupMapper, Sport
 
     @Resource
     private MeetupMemberMapper meetupMemberMapper;
+
+    @Resource
+    private SportVenueMapper sportVenueMapper;
 
     @Resource
     private RedissonClient redissonClient;
@@ -200,8 +206,12 @@ public class SportMeetupServiceImpl extends ServiceImpl<SportMeetupMapper, Sport
                     .map(MeetupMember::getMeetupId)
                     .collect(Collectors.toSet());
         }
+        List<Long> venueIds = list.stream().map(SportMeetup::getVenueId).distinct().collect(Collectors.toList());
+        Map<Long, String> venueNameMap = sportVenueMapper.selectBatchIds(venueIds).stream()
+                .collect(Collectors.toMap(SportVenue::getId, SportVenue::getName, (a, b) -> a));
         for (SportMeetup meetup : list) {
             meetup.setJoined(joinedMeetupIds.contains(meetup.getId()));
+            meetup.setVenueName(venueNameMap.getOrDefault(meetup.getVenueId(), "精选运动场馆"));
         }
         return Result.ok(list);
     }

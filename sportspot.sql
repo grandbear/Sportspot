@@ -1,4 +1,4 @@
--- Sportspot 数据库初始化脚本（仅包含表结构与基础运动分类数据）
+-- SportSpot 数据库初始化脚本（仅包含表结构与基础运动分类数据）
 CREATE DATABASE IF NOT EXISTS `sportspot` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 USE `sportspot`;
 

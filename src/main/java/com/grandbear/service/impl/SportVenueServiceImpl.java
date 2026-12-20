@@ -393,9 +393,8 @@ public class SportVenueServiceImpl extends ServiceImpl<SportVenueMapper, SportVe
                         venue.getId().toString(),
                         new Point(venue.getX(), venue.getY())
                 ));
-                if (addedCount % 3 == 0) {
-                    createSimulatedVoucherForVenue(venue);
-                }
+                // 每家新店生成 1-2 个畅销套餐，平均每 5 家店生成 1 个特价秒杀券，确保商城直接可见
+                createPackagesForSyncedVenue(venue, isAll ? categoryService.getById(venue.getCategoryId()) : category, addedCount);
                 addedCount++;
             }
 
@@ -543,33 +542,65 @@ public class SportVenueServiceImpl extends ServiceImpl<SportVenueMapper, SportVe
     }
 
     /**
-     * 为高德新同步的真实场馆自动生成 1 张虚拟特惠秒杀券并预热库存到 Redis，
-     * 保证任意城市/定位的用户都能看到并抢购附近场馆优惠券
+     * 为同步入库的场馆生成 1-2 个畅销套餐，并按平均每 5 家 1 张的比例生成特价秒杀券
      */
-    private void createSimulatedVoucherForVenue(SportVenue venue) {
+    private void createPackagesForSyncedVenue(SportVenue venue, SportCategory category, int addedIndex) {
+        String catName = category != null ? category.getName() : "运动";
         int baseYuan = venue.getAvgPrice() != null && venue.getAvgPrice() > 0 ? venue.getAvgPrice() : 68;
-        long payValue = Math.max(1900L, (long) (baseYuan * 0.7) * 100L);
-        long actualValue = (long) baseYuan * 100L;
-        int stock = 20;
+        long normalPay = Math.max(2500L, (long) (baseYuan * 0.6) * 100L);
+        long seckillPay = Math.max(1900L, (long) (baseYuan * 0.75) * 100L);
+        long actualVal = Math.max(normalPay + 2000L, (long) baseYuan * 100L);
 
-        VenueVoucher voucher = new VenueVoucher();
-        voucher.setVenueId(venue.getId());
-        voucher.setTitle("单人畅享特惠体验券");
-        voucher.setSubTitle("新客专享 · 限时限量抢购");
-        voucher.setRules("营业时间内通用，每人限购1张");
-        voucher.setPayValue(payValue);
-        voucher.setActualValue(actualValue);
-        voucher.setType(1);
-        voucher.setStock(stock);
-        voucher.setBeginTime(LocalDateTime.now().minusDays(1));
-        voucher.setEndTime(LocalDateTime.now().plusMonths(6));
-        voucher.setStatus(1);
-        venueVoucherMapper.insert(voucher);
+        VenueVoucher p1 = new VenueVoucher();
+        p1.setVenueId(venue.getId());
+        p1.setTitle(catName + " 畅销单人体验套餐");
+        p1.setSubTitle("畅销套餐 · 随时可购");
+        p1.setRules("购买后到店出示核销码即可使用，营业时间内通用。");
+        p1.setPayValue(normalPay);
+        p1.setActualValue(normalPay);
+        p1.setType(0);
+        p1.setStock(999);
+        p1.setBeginTime(LocalDateTime.now().minusDays(1));
+        p1.setEndTime(LocalDateTime.now().plusMonths(6));
+        p1.setStatus(1);
+        venueVoucherMapper.insert(p1);
 
-        stringRedisTemplate.opsForValue().set(
-                RedisConstants.SECKILL_STOCK_KEY + voucher.getId(),
-                String.valueOf(stock)
-        );
+        if (RandomUtil.randomBoolean()) {
+            VenueVoucher pExtra = new VenueVoucher();
+            pExtra.setVenueId(venue.getId());
+            pExtra.setTitle(catName + " 双人同行超值套餐");
+            pExtra.setSubTitle("畅销套餐 · 结伴更划算");
+            pExtra.setRules("支持2人同时入场核销，营业时间内通用。");
+            pExtra.setPayValue(Math.max(3900L, normalPay * 2 - 1000L));
+            pExtra.setActualValue(normalPay * 2);
+            pExtra.setType(0);
+            pExtra.setStock(999);
+            pExtra.setBeginTime(LocalDateTime.now().minusDays(1));
+            pExtra.setEndTime(LocalDateTime.now().plusMonths(6));
+            pExtra.setStatus(1);
+            venueVoucherMapper.insert(pExtra);
+        }
+
+        if (addedIndex % 5 == 0) {
+            VenueVoucher pSeckill = new VenueVoucher();
+            pSeckill.setVenueId(venue.getId());
+            pSeckill.setTitle(catName + " 晚间黄金时段特价秒杀");
+            pSeckill.setSubTitle("特价秒杀 · 限量抢购");
+            pSeckill.setRules("每人限购 1 份，下单后请在规定时间内完成支付。");
+            pSeckill.setPayValue(seckillPay);
+            pSeckill.setActualValue(actualVal);
+            pSeckill.setType(1);
+            pSeckill.setStock(20);
+            pSeckill.setBeginTime(LocalDateTime.now().minusDays(1));
+            pSeckill.setEndTime(LocalDateTime.now().plusMonths(6));
+            pSeckill.setStatus(1);
+            venueVoucherMapper.insert(pSeckill);
+
+            stringRedisTemplate.opsForValue().set(
+                    RedisConstants.SECKILL_STOCK_KEY + pSeckill.getId(),
+                    "20"
+            );
+        }
     }
 
     private List<String> buildMatchKeywords(String categoryName) {

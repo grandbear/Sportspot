@@ -165,7 +165,7 @@ public class AiServiceImpl implements IAiService {
     private String buildSystemPrompt(String cityName, List<SportVenue> venues, Map<Long, String> catNameMap,
                                      List<SportMeetup> meetups, String userSignInfo) {
         StringBuilder sb = new StringBuilder();
-        sb.append("你是 Sportspot 同城运动平台的专业 AI 运动助手，回答要简洁、亲切、有条理。\n");
+        sb.append("你是 SportSpot 同城运动平台的专业 AI 运动助手，回答要简洁、亲切、有条理。\n");
         sb.append("请严格遵守以下 3 条回答边界：\n");
         sb.append("1. 【场馆与组局推荐】涉及具体场馆名称、距离、价格、评分或组局信息时，必须且只能基于下方提供的实时数据回答，严禁编造不存在的场馆或价格；如果用户询问的特定运动或场馆在下方数据中没有，请如实告知当前位置附近暂未收录该类场馆，并礼貌推荐列表中的其他替代选择或建议切换城市。\n");
         sb.append("2. 【通用运动建议】如果用户咨询训练计划、热身拉伸、减脂方法、运动注意事项等通用知识，请直接运用专业运动知识热情解答。\n");

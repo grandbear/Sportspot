@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sportspot</title>
+    <title>SportSpot</title>
     <style>
         :root {
             --bg: #f5f7fa;
@@ -276,6 +276,8 @@
             align-items: center;
             justify-content: center;
             gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-primary { background: var(--primary); color: #fff; }
@@ -294,7 +296,7 @@
         }
         .input:focus, select:focus { border-color: var(--primary); }
 
-        .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
         .badge-green { background: #dcfce7; color: #166534; }
         .badge-amber { background: #fef3c7; color: #b45309; }
         .badge-gray { background: #f3f4f6; color: #4b5563; }
@@ -310,7 +312,24 @@
             align-items: center;
             gap: 12px;
         }
-        .voucher-venue { font-size: 12px; color: #9a3412; font-weight: 600; margin-bottom: 3px; }
+        .voucher-venue {
+            font-size: 12px;
+            color: #9a3412;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .voucher-venue-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .voucher-venue-dist {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
         .voucher-title { font-size: 15px; font-weight: 700; color: var(--text); }
         .voucher-sub { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
 
@@ -700,7 +719,7 @@
             <span id="currentCityLabel">北京市</span>
             <span style="font-size:11px; color:#6b7280;">▾</span>
         </button>
-        <div class="top-title" id="topPageTitle">Sportspot</div>
+        <div class="top-title" id="topPageTitle">SportSpot</div>
         <button class="top-right" id="topUserBtn" onclick="openLoginModal()">登录</button>
     </div>
 </header>
@@ -801,7 +820,7 @@
 <div class="ai-drawer-mask" id="aiDrawer">
     <div class="ai-drawer">
         <div class="ai-head">
-            <div style="font-size:15.5px; font-weight:700;">✨ Sportspot AI 运动助手</div>
+            <div style="font-size:15.5px; font-weight:700;">✨ SportSpot AI 运动助手</div>
             <div style="display:flex; gap:8px; align-items:center;">
                 <button class="btn btn-light btn-sm" onclick="clearAiHistory()">清空</button>
                 <button class="close-btn" onclick="closeAiDrawer()">&times;</button>
@@ -822,7 +841,7 @@
 </div>
 
 <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchPage('home', 'Sportspot', this)">
+    <button class="nav-item active" onclick="switchPage('home', 'SportSpot', this)">
         <span class="ico">🏠</span><span>首页</span>
     </button>
     <button class="nav-item" id="nav-mall" onclick="switchPage('mall', '特惠商城', this)">
@@ -1452,10 +1471,13 @@
 
     function renderVoucherItem(q, venueName) {
         const isSeckill = q.type === 1;
+        const dist = q.distance != null
+            ? (q.distance >= 1000 ? (q.distance / 1000).toFixed(2) + 'km' : Math.round(q.distance) + 'm')
+            : '';
         return `
         <div class="voucher-card">
-            <div>
-                ${venueName ? `<div class="voucher-venue">🏟️ ${venueName}</div>` : ''}
+            <div style="flex:1; min-width:0;">
+                ${venueName ? `<div class="voucher-venue"><span class="voucher-venue-name">🏟️ ${venueName}</span>${dist ? `<span class="voucher-venue-dist">· 📍 ${dist}</span>` : ''}</div>` : ''}
                 <div class="voucher-title">
                     <span class="badge ${isSeckill ? 'badge-amber' : 'badge-green'}" style="margin-right:4px;">${isSeckill ? '特价秒杀' : '畅销套餐'}</span>
                     ${q.title}
@@ -1497,19 +1519,23 @@
         loadMallVouchers();
     }
 
-    /* 商城：按运动分类与套餐类型查询上架特惠券 */
+    /* 商城：查询附近5公里内场馆的全部优惠券（支持运动分类与套餐类型筛选） */
     async function loadMallVouchers() {
         const box = document.getElementById('mallVoucherList');
-        box.innerHTML = '<div class="load-tip">正在加载套餐...</div>';
+        box.innerHTML = '<div class="load-tip">正在加载附近5公里特惠套餐...</div>';
         try {
             const params = new URLSearchParams();
             if (mallCatId > 0) params.set('categoryId', mallCatId);
             if (mallType !== null) params.set('type', mallType);
+            if (currentCity && currentCity.x != null && currentCity.y != null) {
+                params.set('x', currentCity.x);
+                params.set('y', currentCity.y);
+            }
             const qs = params.toString();
             const res = await api('/voucher/mall' + (qs ? '?' + qs : ''));
             const list = res.success ? (res.data || []) : [];
             if (!list.length) {
-                box.innerHTML = '<div class="empty">暂无符合条件的套餐</div>';
+                box.innerHTML = '<div class="empty">附近5公里暂无符合条件的优惠券</div>';
                 return;
             }
             box.innerHTML = list.map(q => renderVoucherItem(q, q.venueName || '精选运动场馆')).join('');
@@ -1543,7 +1569,7 @@
                     <span class="badge ${full ? 'badge-gray' : 'badge-green'}">${full ? '已满员' : '招募中'}</span>
                 </div>
                 <div class="venue-meta">
-                    <span>🏅 ${catMap[m.categoryId] || '运动'} · 场馆 #${m.venueId}</span>
+                    <span>🏅 ${catMap[m.categoryId] || '运动'} · ${m.venueName || '精选运动场馆'}</span>
                     <span>👥 人数：<strong>${m.currentPeople} / ${m.maxPeople}</strong> · 开始：${(m.startTime || '').replace('T', ' ')}</span>
                 </div>
                 <div class="venue-bottom">
@@ -1801,7 +1827,7 @@
         if (!aiHistory.length) {
             box.innerHTML = `
                 <div class="ai-msg bot">
-                    <div class="ai-bubble">你好！我是 Sportspot AI 运动助手 🏅\n我可以结合你当前所在城市（${currentCity.name}）的真实场馆与组局，为你推荐好去处或制定运动计划，随时问我吧！</div>
+                    <div class="ai-bubble">你好！我是 SportSpot AI 运动助手 🏅\n我可以结合你当前所在城市（${currentCity.name}）的真实场馆与组局，为你推荐好去处或制定运动计划，随时问我吧！</div>
                 </div>`;
             return;
         }

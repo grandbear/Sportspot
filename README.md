@@ -1,6 +1,6 @@
-# Sportspot
+# SportSpot
 
-Sportspot 基于 Spring Boot、MySQL 与 Redis 构建，提供基于实时定位的附近场馆查询、场馆团购与限时秒杀、同城运动组局及 AI 运动助手等功能。
+SportSpot 基于 Spring Boot、MySQL 与 Redis 构建，提供基于实时定位的附近场馆查询、场馆团购与限时秒杀、同城运动组局及 AI 运动助手等功能。
 
 ---
 
@@ -170,8 +170,8 @@ src/main/
 
 ### 2. 克隆代码并初始化数据库
 ```bash
-git clone https://github.com/grandbear/Sportspot.git
-cd Sportspot
+git clone https://github.com/grandbear/SportSpot.git
+cd SportSpot
 ```
 在 MySQL 中执行根目录的 [sportspot.sql](sportspot.sql)，完成建库建表与运动分类初始化。
 

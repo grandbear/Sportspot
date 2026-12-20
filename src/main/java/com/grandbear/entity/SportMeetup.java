@@ -33,4 +33,8 @@ public class SportMeetup implements Serializable {
     /** 当前登录用户是否已加入（非数据库字段） */
     @TableField(exist = false)
     private Boolean joined;
+
+    /** 场馆名称（非数据库字段） */
+    @TableField(exist = false)
+    private String venueName;
 }

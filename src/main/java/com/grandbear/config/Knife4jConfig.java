@@ -17,7 +17,7 @@ public class Knife4jConfig {
     public Docket defaultApi2() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .apiInfo(new ApiInfoBuilder()
-                        .title("SportLink 同城运动社交与场馆平台 API")
+                        .title("SportSpot 同城运动场馆预约与组局平台 API")
                         .version("1.0")
                         .build())
                 .select()

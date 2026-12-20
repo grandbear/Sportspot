@@ -37,11 +37,13 @@ public class VenueVoucherController {
         return venueVoucherService.queryVoucherOfVenue(venueId);
     }
 
-    @ApiOperation("查询商城特惠券（支持按运动分类与套餐类型筛选）")
+    @ApiOperation("查询商城附近5公里特惠券（支持按运动分类与套餐类型筛选）")
     @GetMapping("/mall")
     public Result queryMallVouchers(
             @RequestParam(value = "categoryId", required = false) Long categoryId,
-            @RequestParam(value = "type", required = false) Integer type) {
-        return venueVoucherService.queryMallVouchers(categoryId, type);
+            @RequestParam(value = "type", required = false) Integer type,
+            @RequestParam(value = "x", required = false) Double x,
+            @RequestParam(value = "y", required = false) Double y) {
+        return venueVoucherService.queryMallVouchers(categoryId, type, x, y);
     }
 }

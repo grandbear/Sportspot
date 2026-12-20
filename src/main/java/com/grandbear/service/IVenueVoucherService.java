@@ -9,5 +9,5 @@ public interface IVenueVoucherService extends IService<VenueVoucher> {
 
     Result queryVoucherOfVenue(Long venueId);
 
-    Result queryMallVouchers(Long categoryId, Integer type);
+    Result queryMallVouchers(Long categoryId, Integer type, Double x, Double y);
 }

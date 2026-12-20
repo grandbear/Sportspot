@@ -26,6 +26,10 @@ public class VenueVoucher implements Serializable {
     /** 场馆所属运动分类ID（非数据库字段） */
     @TableField(exist = false)
     private Long categoryId;
+
+    /** 场馆距离当前坐标的距离（米，非数据库字段） */
+    @TableField(exist = false)
+    private Double distance;
     private String title;
     private String subTitle;
     private String rules;

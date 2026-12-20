@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: sport-link
+    name: sport-spot
   config:
     # 本地开发可将真实密钥写入 application-local.yaml（已被 .gitignore 忽略）
     import: optional:classpath:application-local.yaml
